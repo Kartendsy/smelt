@@ -1,0 +1,15 @@
+[mod_info]
+id = "slimutils"
+name = "SlimUtils"
+version = "1.0.0"
+mc_version = "1.12.2"
+
+[build]
+language = "kotlin"
+java_target = "8"
+src_dir = "src/main/kotlin"
+res_dir = "src/main/resources"
+auto_remap = true
+
+[shade_dependencies]
+"org.jetbrains.kotlin:kotlin-stdlib" = "2.0.21"

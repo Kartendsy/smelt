@@ -1,0 +1,10 @@
+[
+  {
+    "modid": "slimutils",
+    "name": "SlimUtils",
+    "description": "Minecraft 1.12.2 mod built with wnibuild",
+    "version": "1.0.0",
+    "mcversion": "1.12.2",
+    "authorList": ["Kartendsy"]
+  }
+]
