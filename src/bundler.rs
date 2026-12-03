@@ -34,7 +34,7 @@ pub fn build_fat_jar(
 
     for jar_path in shade_jars {
         println!(
-            "  [Shade] Menggabungkan {:?}",
+            "  [Shade] Combining {:?}",
             jar_path.file_name().unwrap()
         );
         let jar_file = File::open(jar_path)?;
@@ -94,7 +94,7 @@ pub fn remap_to_srg(
     mod_classpath: &[PathBuf],
 ) -> Result<()> {
     if !manifest.build.auto_remap {
-        println!("  [Remap] auto_remap = false. Menyalin dev JAR...");
+        println!("  [Remap] auto_remap = false. Copy the dev JAR...");
         fs::copy(dev_jar, final_jar)?;
         return Ok(());
     }
@@ -108,12 +108,12 @@ pub fn remap_to_srg(
 
     if !srg_path.exists() {
         bail!(
-            "File mapping tidak ditemukan di {:?}. Jalankan 'wnibuild setup'.",
+            "File mapping not found in {:?}. Run 'wnibuild setup'.",
             srg_path
         );
     }
 
-    println!("  [Remap] Melakukan remapping MCP -> SRG via SpecialSource...");
+    println!("  [Remap] Remapping MCP to SRG via SpecialSource...");
 
     let mut full_cp = setup_paths.specialsource_cp.clone();
     full_cp.extend_from_slice(mod_classpath);
@@ -135,10 +135,10 @@ pub fn remap_to_srg(
         .arg("--srg-in")
         .arg(&srg_path)
         .status()
-        .context("Gagal menjalankan SpecialSource")?;
+        .context("Failed to run SpecialSource")?;
 
     if !status.success() {
-        bail!("Remapping SpecialSource gagal!");
+        bail!("Remapping SpecialSource failed!");
     }
     Ok(())
 }

@@ -63,9 +63,9 @@ fn default_true() -> bool {
 impl ModManifest {
     pub fn load(path: &Path) -> Result<Self> {
         let raw = fs::read_to_string(path)
-            .with_context(|| format!("Gagal membaca manifest {:?}", path))?;
+            .with_context(|| format!("Failed to read the manifest {:?}", path))?;
         let mut manifest: ModManifest =
-            toml::from_str(&raw).with_context(|| "Format mod.toml tidak valid")?;
+            toml::from_str(&raw).with_context(|| "The mod.toml format is invalid")?;
 
         if manifest.repositories.is_empty() {
             manifest.repositories = vec![

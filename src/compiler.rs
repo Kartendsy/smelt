@@ -8,7 +8,7 @@ use walkdir::WalkDir;
 pub fn compile_sources(cfg: &BuildConfig, classpath: &[PathBuf], classes_out: &Path) -> Result<()> {
     for cp_entry in classpath {
         if !cp_entry.exists() {
-            bail!("File classpath tidak ditemukan: {}", cp_entry.display());
+            bail!("Classpath file not found: {}", cp_entry.display());
         }
     }
 
@@ -35,7 +35,7 @@ pub fn compile_sources(cfg: &BuildConfig, classpath: &[PathBuf], classes_out: &P
     }
 
     if kt_files.is_empty() && java_files.is_empty() {
-        bail!("Tidak ada file .kt atau .java ditemukan di {}", cfg.src_dir);
+        bail!("No .kt or .java files were found in", cfg.src_dir);
     }
 
     let cp_str = classpath
@@ -45,7 +45,7 @@ pub fn compile_sources(cfg: &BuildConfig, classpath: &[PathBuf], classes_out: &P
         .join(":");
 
     if !kt_files.is_empty() {
-        println!("  [Compile] Mengompilasi {} file Kotlin...", kt_files.len());
+        println!("  [Compile] Compiling {} Kotlin files...", kt_files.len());
         let mut cmd = Command::new("kotlinc");
         cmd.arg("-no-stdlib")
             .arg("-cp")
@@ -68,17 +68,17 @@ pub fn compile_sources(cfg: &BuildConfig, classpath: &[PathBuf], classes_out: &P
 
         let status = cmd
             .status()
-            .context("Gagal menjalankan 'kotlinc'. Pastikan kotlinc terpasang di PATH.")?;
+            .context("Failed to run ‘kotlinc’. Make sure kotlinc is in your PATH.")?;
         if !status.success() {
             bail!(
-                "Kompilasi Kotlin gagal dengan exit code {:?}",
+                "Kotlin compilation failed with an exit code {:?}",
                 status.code()
             );
         }
     }
 
     if !java_files.is_empty() {
-        println!("  [Compile] Mengompilasi {} file Java...", java_files.len());
+        println!("  [Compile] Compiling {} Java files...", java_files.len());
         let full_cp = format!("{}:{}", classes_out.display(), cp_str);
         let mut cmd = Command::new("javac");
         cmd.arg("-cp")
@@ -96,9 +96,9 @@ pub fn compile_sources(cfg: &BuildConfig, classpath: &[PathBuf], classes_out: &P
 
         let status = cmd
             .status()
-            .context("Gagal menjalankan 'javac'. Pastikan JDK terpasang di PATH.")?;
+            .context("Failed to run ‘javac’. Make sure the JDK is included in the PATH.")?;
         if !status.success() {
-            bail!("Kompilasi Java gagal dengan exit code {:?}", status.code());
+            bail!("Java compilation failed with exit code {:?}", status.code());
         }
     }
 

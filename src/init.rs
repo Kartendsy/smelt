@@ -11,7 +11,7 @@ pub fn init_project(
     let lang_lower = lang.to_lowercase();
     if lang_lower != "java" && lang_lower != "kotlin" {
         bail!(
-            "Bahasa tidak didukung: '{}'. Gunakan 'java' atau 'kotlin'.",
+            "Unsupported language: ‘{}’. Use ‘java’ or ‘kotlin’.",
             lang
         );
     }
@@ -28,7 +28,7 @@ pub fn init_project(
     let project_dir = Path::new(name);
 
     if project_dir.exists() {
-        bail!("Direktori '{}' sudah ada!", project_dir.display());
+        bail!("The ‘{}’ directory already exists!", project_dir.display());
     }
 
     let pkg_path = package_name.replace('.', "/");
@@ -43,7 +43,8 @@ pub fn init_project(
 
     // 1. Tulis mod.toml
     let mod_toml = generate_mod_toml(&mod_id, name, &lang_lower);
-    fs::write(project_dir.join("mod.toml"), mod_toml).context("Gagal menulis mod.toml")?;
+    fs::write(project_dir.join("mod.toml"), mod_toml)
+        .context("Failed to write the main mod.toml file")?;
 
     // 2. Tulis src/main/resources/mcmod.info
     let mcmod_info = generate_mcmod_info(&mod_id, name);
@@ -57,11 +58,11 @@ pub fn init_project(
     if lang_lower == "kotlin" {
         let kt_code = generate_kotlin_mod(&package_name, &class_name, &mod_id, name);
         let file_path = project_dir.join(format!("{}/{}.kt", src_root, class_name));
-        fs::write(file_path, kt_code).context("Gagal menulis file utama .kt")?;
+        fs::write(file_path, kt_code).context("Failed to write the main .kt file")?;
     } else {
         let java_code = generate_java_mod(&package_name, &class_name, &mod_id, name);
         let file_path = project_dir.join(format!("{}/{}.java", src_root, class_name));
-        fs::write(file_path, java_code).context("Gagal menulis file utama .java")?;
+        fs::write(file_path, java_code).context("Failed to write the main .java file")?;
     }
 
     // 4. Tambahkan .gitignore standar
@@ -70,9 +71,12 @@ pub fn init_project(
         "target/\n.project\n.classpath\npom.xml\n*.iml\n.idea/\n",
     )?;
 
-    println!("Proyek mod '{}' ({}) berhasil dibuat!", name, lang_lower);
+    println!(
+        "The ‘{}’ ({}) mod project has been successfully created!",
+        name, lang_lower
+    );
     println!("  cd {}", name);
-    println!("  wnibuild build");
+    println!("  smelt build");
     Ok(())
 }
 

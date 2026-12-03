@@ -36,7 +36,7 @@ impl MavenResolver {
         let parts: Vec<&str> = coord.split(':').collect();
         if parts.len() != 2 {
             bail!(
-                "Koordinat Maven harus format 'groupId:artifactId', ditemukan: {}",
+                "The Maven coordinates must be in the ‘groupId:artifactId’ format; found: {}",
                 coord
             );
         }
@@ -61,7 +61,7 @@ impl MavenResolver {
             if let Ok(mut resp) = self.client.get(&url).send() {
                 if resp.status().is_success() {
                     let mut out = fs::File::create(&local_path)
-                        .with_context(|| format!("Gagal membuat file {:?}", local_path))?;
+                        .with_context(|| format!("Failed to create the file {:?}", local_path))?;
                     copy(&mut resp, &mut out)?;
                     return Ok(local_path);
                 }
@@ -69,7 +69,7 @@ impl MavenResolver {
         }
 
         bail!(
-            "Gagal menemukan artefak {}:{} di seluruh repository",
+            "Unable to find the artifact {}:{} in the entire repository",
             coord,
             version
         );

@@ -35,7 +35,7 @@ pub fn run_setup(repos: Vec<String>) -> Result<SetupPaths> {
 
     let resolver = MavenResolver::new(repos)?;
 
-    println!("==> [1/3] Menyiapkan SpecialSource & dependensi...");
+    println!("==> [1/3] Setting Up SpecialSource and Dependencies...");
     let ss_deps = [
         ("net.md-5:SpecialSource", "1.11.4"),
         ("net.sf.jopt-simple:jopt-simple", "5.0.4"),
@@ -49,7 +49,7 @@ pub fn run_setup(repos: Vec<String>) -> Result<SetupPaths> {
         specialsource_cp.push(resolver.resolve_one(coord, ver)?);
     }
 
-    println!("==> [2/3] Menyiapkan Mappings (MCP stable_39)...");
+    println!("==> [2/3] Setting Up Mappings (MCP stable_39)...");
     let mcp_srg = mappings_dir.join("mcp-srg.srg");
     let obf_mcp = mappings_dir.join("obf-mcp.srg");
     if !mcp_srg.exists() || !obf_mcp.exists() {
@@ -62,7 +62,10 @@ pub fn run_setup(repos: Vec<String>) -> Result<SetupPaths> {
         build_cleanroom_deobf(&cache_root, &specialsource_cp, &obf_mcp, &deobf_jar)?;
     }
 
-    println!("  [OK] Semua komponen siap di: {}", cache_root.display());
+    println!(
+        "  [OK] All components are ready at: {}",
+        cache_root.display()
+    );
     Ok(SetupPaths {
         specialsource_cp,
         srg_map: mcp_srg,
@@ -180,14 +183,14 @@ fn build_cleanroom_deobf(
     if !raw_client.exists() {
         if let Some(local_mc) = find_local_minecraft_jar() {
             println!(
-                "  [Cache] Menyalin Minecraft 1.12.2 dari launcher: {}",
+                "  [Cache] Copying Minecraft 1.12.2 from the launcher: {}",
                 local_mc.display()
             );
             fs::copy(local_mc, &raw_client)?;
         } else {
             let urls = [
-                "https://piston-data.mojang.com/v1/objects/0f275bc1547d01fa5f56ba34bdc87d781ee12daf/client.jar",
-                "https://launcher.mojang.com/v1/objects/0f275bc1547d01fa5f56ba34bdc87d781ee12daf/client.jar",
+                "https://piston-data.mojang.com/v1/objects/0f275bc1547d01fa5f56ba34bdc87d981ee12daf/client.jar",
+                "https://launcher.mojang.com/v1/objects/0f275bc1547d01fa5f56ba34bdc87d981ee12daf/client.jar",
             ];
             download_first_available(&urls, &raw_client)?;
         }
@@ -200,7 +203,7 @@ fn build_cleanroom_deobf(
         .collect::<Vec<_>>()
         .join(":");
 
-    println!("  [Deobf] Men-deobfuscate Minecraft 1.12.2 client.jar...");
+    println!("  [Deobf] Deobfuscate Minecraft 1.12.2 client.jar...");
     let status = Command::new("java")
         .arg("-cp")
         .arg(&cp_str)
@@ -212,10 +215,10 @@ fn build_cleanroom_deobf(
         .arg("--srg-in")
         .arg(obf_mcp)
         .status()
-        .context("Gagal menjalankan SpecialSource untuk client.jar")?;
+        .context("Failed to run SpecialSource for client.jar")?;
 
     if !status.success() {
-        bail!("Gagal men-deobfuscate client.jar!");
+        bail!("Failed to deobfuscate client.jar!");
     }
 
     let cleanroom_raw = cache_root.join("cleanroom-0.7.14-alpha-universal.jar");
@@ -234,7 +237,7 @@ fn build_cleanroom_deobf(
     let mut seen = HashSet::new();
 
     if has_cleanroom {
-        println!("  [Merge] Menggabungkan kelas Cleanroom + Minecraft...");
+        println!("  [Merge] Combining Cleanroom and Minecraft Classes...");
         merge_jar_entries(&cleanroom_raw, &mut zip, &mut seen, opts)?;
     }
     merge_jar_entries(&deobf_mc, &mut zip, &mut seen, opts)?;
@@ -300,5 +303,5 @@ fn download_first_available(urls: &[&str], dest: &Path) -> Result<()> {
             }
         }
     }
-    bail!("Gagal mengunduh dari semua URL: {:?}", urls);
+    bail!("Failed to download from all URLs: {:?}", urls);
 }

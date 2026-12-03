@@ -15,7 +15,7 @@ use std::time::Instant;
 #[derive(Parser)]
 #[command(
     name = "smelt",
-    about = "Build tool ringan berbasis Rust untuk Minecraft 1.12.2"
+    about = "A lightweight Rust-based build tool for Minecraft 1.12.2"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -66,14 +66,14 @@ fn main() -> Result<()> {
                 "https://maven.cleanroommc.com".into(),
             ];
             setup::run_setup(repos)?;
-            println!("Setup selesai!");
+            println!("Setup complete!");
         }
         Commands::Ide => {
             let manifest = config::ModManifest::load(Path::new("mod.toml"))?;
             let full_classpath = resolve_full_classpath(&manifest)?;
             ide::sync_ide_files(&manifest, &full_classpath)?;
             println!(
-                "File IDE (.project, .classpath{}) berhasil diperbarui untuk Zed!",
+                "File IDE (.project, .classpath{}) Successfully updated for Zed!",
                 if manifest.build.language.eq_ignore_ascii_case("kotlin") {
                     ", pom.xml"
                 } else {
@@ -85,7 +85,7 @@ fn main() -> Result<()> {
             let target = Path::new("target");
             if target.exists() {
                 fs::remove_dir_all(target)?;
-                println!("Direktori target/ dibersihkan.");
+                println!("The target/ directory has been cleared.");
             }
         }
         Commands::Build => {
@@ -137,7 +137,7 @@ fn main() -> Result<()> {
             )?;
 
             println!(
-                "Selesai dalam {:.2?} -> {}",
+                "Completed in {:.2?} -> {}",
                 start.elapsed(),
                 final_jar.display()
             );
